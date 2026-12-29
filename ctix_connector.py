@@ -83,27 +83,34 @@ class CTIXConnector(BaseConnector):
 
     def _generate_signature(self, access_id, secret_key, expires):
         to_sign = f"{access_id}\n{expires}"
-        sig = base64.b64encode(hmac.new(secret_key.encode("utf-8"), to_sign.encode("utf-8"), hashlib.sha1).digest()).decode("utf-8")
+        sig = base64.b64encode(
+            hmac.new(secret_key.encode("utf-8"), to_sign.encode("utf-8"), hashlib.sha1).digest()
+        ).decode("utf-8")
         sig_enc = urllib.parse.quote_plus(sig)
         return sig_enc
 
     def _make_request(self, method, target_url, verify, action_result):
         if method == "GET":
             try:
-                r = requests.get(target_url, verify=verify)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+                # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+                r = requests.get(target_url, verify=verify)
                 try:
                     rstatus = r.status_code
                     response_json = r.json()
                     return rstatus, response_json
                 except Exception as e:
                     err_msg = self._get_error_message_from_exception(e)
-                    return action_result.set_status(phantom.APP_ERROR, f"Parsing JSON response failed. {err_msg}"), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Parsing JSON response failed. {err_msg}"
+                    ), None
             except requests.exceptions.ConnectionError:
                 err_msg = "Error connecting to server. Connection refused from the server"
                 return action_result.set_status(phantom.APP_ERROR, err_msg), None
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"GET request failed. {err_msg}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"GET request failed. {err_msg}"
+                ), None
         else:
             return action_result.set_status(phantom.APP_ERROR, "Unsupported REST method"), None
 
@@ -117,11 +124,15 @@ class CTIXConnector(BaseConnector):
 
         # Attempt the GET request to CTIX instance and check for successful connection
         try:
-            status_code, _ = self._make_request("GET", f"{self._baseurl}{endpoint}", self._verify, action_result)
+            status_code, _ = self._make_request(
+                "GET", f"{self._baseurl}{endpoint}", self._verify, action_result
+            )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             self.save_progress(CYWARE_ERR_CONNECTIVITY_TEST)
-            return action_result.set_status(phantom.APP_ERROR, CYWARE_GET_REQ_FAILED.format(err_msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED.format(err_msg)
+            )
 
         if phantom.is_fail(status_code):
             self.save_progress(CYWARE_ERR_CONNECTIVITY_TEST)
@@ -131,7 +142,9 @@ class CTIXConnector(BaseConnector):
             self.save_progress(CYWARE_SUCC_CONNECTIVITY_TEST)
             return action_result.set_status(phantom.APP_SUCCESS)
         else:
-            return action_result.set_status(phantom.APP_ERROR, f"Test Connectivity Failed with status code: {status_code}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Test Connectivity Failed with status code: {status_code}"
+            )
 
     def _handle_lookup_domain(self, param):
         action_result = ActionResult(dict(param))
@@ -144,7 +157,9 @@ class CTIXConnector(BaseConnector):
         # make GET request to CTIX OpenAPI
         try:
             endpoint = f"/search/?Expires={self._expires}&AccessID={self._access_id}&Signature={self._generate_signature(self._access_id, self._secret_key, self._expires)}&domain={domain}"
-            status_code, response = self._make_request("GET", f"{self._baseurl}{endpoint}", self._verify, action_result)
+            status_code, response = self._make_request(
+                "GET", f"{self._baseurl}{endpoint}", self._verify, action_result
+            )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
@@ -159,7 +174,9 @@ class CTIXConnector(BaseConnector):
                 if isinstance(response, list):
                     response = response[0]
                 if not isinstance(response, dict):
-                    return action_result.set_status(phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                    )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
                 action_result.add_data(response)
@@ -168,10 +185,15 @@ class CTIXConnector(BaseConnector):
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
                 self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
-                return action_result.set_status(phantom.APP_ERROR, CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                )
         else:
             self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
-            return action_result.set_status(phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            return action_result.set_status(
+                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+            )
 
     def _handle_lookup_hash(self, param):
         action_result = ActionResult(dict(param))
@@ -184,7 +206,9 @@ class CTIXConnector(BaseConnector):
         # make GET request to CTIX OpenAPI
         try:
             endpoint = f"/search/?Expires={self._expires}&AccessID={self._access_id}&Signature={self._generate_signature(self._access_id, self._secret_key, self._expires)}&hash={hashval}"
-            status_code, response = self._make_request("GET", f"{self._baseurl}{endpoint}", self._verify, action_result)
+            status_code, response = self._make_request(
+                "GET", f"{self._baseurl}{endpoint}", self._verify, action_result
+            )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
@@ -199,7 +223,9 @@ class CTIXConnector(BaseConnector):
                 if isinstance(response, list):
                     response = response[0]
                 if not isinstance(response, dict):
-                    return action_result.set_status(phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                    )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
                 action_result.add_data(response)
@@ -208,10 +234,15 @@ class CTIXConnector(BaseConnector):
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
                 self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
-                return action_result.set_status(phantom.APP_ERROR, CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                )
         else:
             self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
-            return action_result.set_status(phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            return action_result.set_status(
+                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+            )
 
     def _handle_lookup_ip(self, param):
         action_result = ActionResult(dict(param))
@@ -224,7 +255,9 @@ class CTIXConnector(BaseConnector):
         # make GET request to CTIX OpenAPI
         try:
             endpoint = f"/search/?Expires={self._expires}&AccessID={self._access_id}&Signature={self._generate_signature(self._access_id, self._secret_key, self._expires)}&ip={ip}"
-            status_code, response = self._make_request("GET", f"{self._baseurl}{endpoint}", self._verify, action_result)
+            status_code, response = self._make_request(
+                "GET", f"{self._baseurl}{endpoint}", self._verify, action_result
+            )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
@@ -239,7 +272,9 @@ class CTIXConnector(BaseConnector):
                 if isinstance(response, list):
                     response = response[0]
                 if not isinstance(response, dict):
-                    return action_result.set_status(phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                    )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
                 action_result.add_data(response)
@@ -248,10 +283,15 @@ class CTIXConnector(BaseConnector):
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
                 self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
-                return action_result.set_status(phantom.APP_ERROR, CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                )
         else:
             self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
-            return action_result.set_status(phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            return action_result.set_status(
+                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+            )
 
     def _handle_lookup_url(self, param):
         action_result = ActionResult(dict(param))
@@ -264,7 +304,9 @@ class CTIXConnector(BaseConnector):
         # make GET request to CTIX OpenAPI
         try:
             endpoint = f"/search/?Expires={self._expires}&AccessID={self._access_id}&Signature={self._generate_signature(self._access_id, self._secret_key, self._expires)}&url={url}"
-            status_code, response = self._make_request("GET", f"{self._baseurl}{endpoint}", self._verify, action_result)
+            status_code, response = self._make_request(
+                "GET", f"{self._baseurl}{endpoint}", self._verify, action_result
+            )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
             self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
@@ -279,7 +321,9 @@ class CTIXConnector(BaseConnector):
                 if isinstance(response, list):
                     response = response[0]
                 if not isinstance(response, dict):
-                    return action_result.set_status(phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                    )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
                 action_result.add_data(response)
@@ -288,10 +332,15 @@ class CTIXConnector(BaseConnector):
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
                 self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
-                return action_result.set_status(phantom.APP_ERROR, CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                )
         else:
             self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
-            return action_result.set_status(phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            return action_result.set_status(
+                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+            )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
