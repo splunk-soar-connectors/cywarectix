@@ -29,7 +29,7 @@ import simplejson as json
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from ctix_consts import *
+import ctix_consts as consts
 
 
 class CTIXConnector(BaseConnector):
@@ -61,23 +61,23 @@ class CTIXConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = CYWARE_ERROR_CODE_MSG
+                    error_code = consts.CYWARE_ERROR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = CYWARE_ERROR_CODE_MSG
-                error_msg = CYWARE_ERROR_MSG_UNAVAILABLE
+                error_code = consts.CYWARE_ERROR_CODE_MSG
+                error_msg = consts.CYWARE_ERROR_MSG_UNAVAILABLE
         except:
-            error_code = CYWARE_ERROR_CODE_MSG
-            error_msg = CYWARE_ERROR_MSG_UNAVAILABLE
+            error_code = consts.CYWARE_ERROR_CODE_MSG
+            error_msg = consts.CYWARE_ERROR_MSG_UNAVAILABLE
 
         try:
-            if error_code in CYWARE_ERROR_CODE_MSG:
+            if error_code in consts.CYWARE_ERROR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
-            self.debug_print(CYWARE_PARSE_ERROR_MSG)
-            error_text = CYWARE_PARSE_ERROR_MSG
+            self.debug_print(consts.CYWARE_PARSE_ERROR_MSG)
+            error_text = consts.CYWARE_PARSE_ERROR_MSG
 
         return error_text
 
@@ -129,17 +129,17 @@ class CTIXConnector(BaseConnector):
             )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            self.save_progress(CYWARE_ERR_CONNECTIVITY_TEST)
+            self.save_progress(consts.CYWARE_ERR_CONNECTIVITY_TEST)
             return action_result.set_status(
-                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED.format(err_msg)
+                phantom.APP_ERROR, consts.CYWARE_GET_REQ_FAILED.format(err_msg)
             )
 
         if phantom.is_fail(status_code):
-            self.save_progress(CYWARE_ERR_CONNECTIVITY_TEST)
+            self.save_progress(consts.CYWARE_ERR_CONNECTIVITY_TEST)
             return action_result.get_status()
 
         if status_code == 200:
-            self.save_progress(CYWARE_SUCC_CONNECTIVITY_TEST)
+            self.save_progress(consts.CYWARE_SUCC_CONNECTIVITY_TEST)
             return action_result.set_status(phantom.APP_SUCCESS)
         else:
             return action_result.set_status(
@@ -162,7 +162,7 @@ class CTIXConnector(BaseConnector):
             )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED.format(err_msg))
             return action_result.set_status(phantom.APP_ERROR, f"Domain lookup failed. {err_msg}")
 
         if phantom.is_fail(status_code):
@@ -175,7 +175,7 @@ class CTIXConnector(BaseConnector):
                     response = response[0]
                 if not isinstance(response, dict):
                     return action_result.set_status(
-                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                        phantom.APP_ERROR, consts.CYWARE_RESP_FROM_SERVER_NOT_JSON
                     )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
@@ -184,15 +184,18 @@ class CTIXConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS, "Domain Lookup Successful")
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
-                self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                self.save_progress(
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg)
+                )
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
                 )
         else:
-            self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
             return action_result.set_status(
-                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+                phantom.APP_ERROR,
+                consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code),
             )
 
     def _handle_lookup_hash(self, param):
@@ -211,7 +214,7 @@ class CTIXConnector(BaseConnector):
             )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED.format(err_msg))
             return action_result.set_status(phantom.APP_ERROR, f"Hash Lookup failed. {err_msg}")
 
         if phantom.is_fail(status_code):
@@ -224,7 +227,7 @@ class CTIXConnector(BaseConnector):
                     response = response[0]
                 if not isinstance(response, dict):
                     return action_result.set_status(
-                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                        phantom.APP_ERROR, consts.CYWARE_RESP_FROM_SERVER_NOT_JSON
                     )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
@@ -233,15 +236,18 @@ class CTIXConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS, "Hash Lookup Successful")
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
-                self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                self.save_progress(
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg)
+                )
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
                 )
         else:
-            self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
             return action_result.set_status(
-                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+                phantom.APP_ERROR,
+                consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code),
             )
 
     def _handle_lookup_ip(self, param):
@@ -260,7 +266,7 @@ class CTIXConnector(BaseConnector):
             )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED.format(err_msg))
             return action_result.set_status(phantom.APP_ERROR, f"IP Lookup failed. {err_msg}")
 
         if phantom.is_fail(status_code):
@@ -273,7 +279,7 @@ class CTIXConnector(BaseConnector):
                     response = response[0]
                 if not isinstance(response, dict):
                     return action_result.set_status(
-                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                        phantom.APP_ERROR, consts.CYWARE_RESP_FROM_SERVER_NOT_JSON
                     )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
@@ -282,15 +288,18 @@ class CTIXConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS, "IP Lookup Successful")
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
-                self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                self.save_progress(
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg)
+                )
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
                 )
         else:
-            self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
             return action_result.set_status(
-                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+                phantom.APP_ERROR,
+                consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code),
             )
 
     def _handle_lookup_url(self, param):
@@ -309,7 +318,7 @@ class CTIXConnector(BaseConnector):
             )
         except Exception as e:
             err_msg = self._get_error_message_from_exception(e)
-            self.save_progress(CYWARE_GET_REQ_FAILED.format(err_msg))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED.format(err_msg))
             return action_result.set_status(phantom.APP_ERROR, f"URL Lookup failed. {err_msg}")
 
         if phantom.is_fail(status_code):
@@ -322,7 +331,7 @@ class CTIXConnector(BaseConnector):
                     response = response[0]
                 if not isinstance(response, dict):
                     return action_result.set_status(
-                        phantom.APP_ERROR, CYWARE_RESP_FROM_SERVER_NOT_JSON
+                        phantom.APP_ERROR, consts.CYWARE_RESP_FROM_SERVER_NOT_JSON
                     )
                 # commit action_result
                 action_result.set_summary({"message": response["message"]})
@@ -331,15 +340,18 @@ class CTIXConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS, "URL Lookup Successful")
             except Exception as e:
                 err_msg = self._get_error_message_from_exception(e)
-                self.save_progress(CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg))
+                self.save_progress(
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg)
+                )
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
+                    consts.CYWARE_ADDING_RESP_DATA_TO_ACTION_RESULT_FAILED.format(err_msg),
                 )
         else:
-            self.save_progress(CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
+            self.save_progress(consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code))
             return action_result.set_status(
-                phantom.APP_ERROR, CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code)
+                phantom.APP_ERROR,
+                consts.CYWARE_GET_REQ_FAILED_WITH_NON_200_STATUS.format(status_code),
             )
 
     def handle_action(self, param):
