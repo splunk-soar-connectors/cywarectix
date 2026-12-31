@@ -1,10 +1,10 @@
 # Cyware CTIX
 
-Publisher: Cyware Labs \
-Connector Version: 1.1.0 \
-Product Vendor: Cyware Labs \
-Product Name: Cyware Threat Intel eXchange \
-Minimum Product Version: 5.1.0
+Publisher: Cyware Labs <br>
+Connector Version: 1.1.0 <br>
+Product Vendor: Cyware Labs <br>
+Product Name: Cyware Threat Intel eXchange <br>
+Minimum Product Version: 7.0.0
 
 Cyware Threat Intel eXchange is an intelligent client-server intelligence exchange that provides subscriber with full Threat Intel collection management from multiple internal and external sources
 
@@ -21,17 +21,17 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity \
-[lookup domain](#action-lookup-domain) - Search IOCs in CTIX for matching Domain \
-[lookup hash](#action-lookup-hash) - Search IOCs in CTIX for matching Hash \
-[lookup ip](#action-lookup-ip) - Search IOCs in CTIX for matching IP Address \
+[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity <br>
+[lookup domain](#action-lookup-domain) - Search IOCs in CTIX for matching Domain <br>
+[lookup hash](#action-lookup-hash) - Search IOCs in CTIX for matching Hash <br>
+[lookup ip](#action-lookup-ip) - Search IOCs in CTIX for matching IP Address <br>
 [lookup url](#action-lookup-url) - Search IOCs in CTIX for matching URL
 
 ## action: 'test connectivity'
 
 Validate the asset configuration for connectivity
 
-Type: **test** \
+Type: **test** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -46,7 +46,7 @@ No Output
 
 Search IOCs in CTIX for matching Domain
 
-Type: **investigate** \
+Type: **investigate** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -89,7 +89,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 Search IOCs in CTIX for matching Hash
 
-Type: **investigate** \
+Type: **investigate** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -132,7 +132,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 Search IOCs in CTIX for matching IP Address
 
-Type: **investigate** \
+Type: **investigate** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -175,7 +175,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 Search IOCs in CTIX for matching URL
 
-Type: **investigate** \
+Type: **investigate** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -218,7 +218,7 @@ ______________________________________________________________________
 
 Auto-generated Splunk SOAR Connector documentation.
 
-Copyright 2025 Splunk Inc.
+Copyright 2026 Splunk Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
