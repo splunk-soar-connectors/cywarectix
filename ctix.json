@@ -4,7 +4,7 @@
     "description": "Cyware Threat Intel eXchange is an intelligent client-server intelligence exchange that provides subscriber with full Threat Intel collection management from multiple internal and external sources",
     "type": "threat intel",
     "main_module": "ctix_connector.py",
-    "app_version": "1.1.0",
+    "app_version": "1.2.0",
     "min_phantom_version": "7.0.0",
     "product_vendor": "Cyware Labs",
     "product_name": "Cyware Threat Intel eXchange",
@@ -647,7 +647,7 @@
             "versions": "EQ(*)"
         }
     ],
-    "utctime_updated": "2026-12-30T05:23:52.478401Z",
+    "utctime_updated": "2026-12-31T23:30:51.002760Z",
     "pip39_dependencies": {
         "wheel": [
             {
