@@ -66,7 +66,7 @@ class CTIXConnector(BaseConnector):
             else:
                 error_code = consts.CYWARE_ERROR_CODE_MSG
                 error_msg = consts.CYWARE_ERROR_MSG_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.CYWARE_ERROR_CODE_MSG
             error_msg = consts.CYWARE_ERROR_MSG_UNAVAILABLE
 
@@ -75,7 +75,7 @@ class CTIXConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print(consts.CYWARE_PARSE_ERROR_MSG)
             error_text = consts.CYWARE_PARSE_ERROR_MSG
 
