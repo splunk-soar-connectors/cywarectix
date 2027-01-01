@@ -1,4 +1,4 @@
-# File: ctix_connector.py
+# This source file is ctix_connector.py.
 #
 # Copyright (c) Cyware Corporation 2021-2025
 #
@@ -92,7 +92,7 @@ class CTIXConnector(BaseConnector):
     def _make_request(self, method, target_url, verify, action_result):
         if method == "GET":
             try:
-                # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+                # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
                 r = requests.get(target_url, verify=verify)
                 try:
                     rstatus = r.status_code

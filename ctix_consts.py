@@ -1,4 +1,4 @@
-# File: ctix_consts.py
+# This source file is ctix_consts.py.
 #
 # Copyright (c) Cyware Corporation 2021-2025
 #
